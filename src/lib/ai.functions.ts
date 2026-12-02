@@ -15,7 +15,7 @@ export const analyzeHabits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase } = context;
-    const [{ data: summary }, { data: txs }] = await Promise.all([
+    const [summaryResult, transactionsResult] = await Promise.all([
       supabase.rpc("monthly_summary", { p_months: 6 }),
       supabase
         .from("transactions")
@@ -24,6 +24,15 @@ export const analyzeHabits = createServerFn({ method: "POST" })
         .order("occurred_on", { ascending: false })
         .limit(500),
     ]);
+    if (summaryResult.error || transactionsResult.error) {
+      console.error("[AI] Finance data query failed", {
+        summaryError: summaryResult.error?.message,
+        transactionsError: transactionsResult.error?.message,
+      });
+      throw new Error("Finansal veriler analiz için alınamadı. Lütfen tekrar deneyin.");
+    }
+    const summary = summaryResult.data;
+    const txs = transactionsResult.data;
     if (!txs || txs.length === 0) return { text: "Analiz için henüz yeterli işlem yok. Birkaç gelir ve gider ekleyin." };
 
     const byCat: Record<string, number> = {};
@@ -50,10 +59,19 @@ export const generateMonthlyReport = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     const end = nextMonth(data.month);
-    const [{ data: txs }, { data: breakdown }] = await Promise.all([
+    const [transactionsResult, breakdownResult] = await Promise.all([
       supabase.from("transactions").select("type, amount, category").gte("occurred_on", data.month).lt("occurred_on", end),
       supabase.rpc("category_breakdown", { p_month: data.month }),
     ]);
+    if (transactionsResult.error || breakdownResult.error) {
+      console.error("[AI] Monthly report data query failed", {
+        transactionsError: transactionsResult.error?.message,
+        breakdownError: breakdownResult.error?.message,
+      });
+      throw new Error("Aylık rapor için finansal veriler alınamadı.");
+    }
+    const txs = transactionsResult.data;
+    const breakdown = breakdownResult.data;
     const income = (txs ?? []).filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
     const expense = (txs ?? []).filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0);
     if (!txs || txs.length === 0) return { content: null };

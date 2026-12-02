@@ -1,36 +1,25 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Finansİz — Development Notes
 
-## What Lovable manages
+## Architecture
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+- UI and route components live in `src/routes` and `src/components`.
+- Shared finance rules live in `src/lib/finance.ts`.
+- Read queries are centralized in `src/lib/queries.ts`.
+- AI business workflows are server functions in `src/lib/ai.functions.ts`.
+- The OpenAI provider adapter is server-only in `src/lib/ai.server.ts`.
+- Supabase is currently the authentication and PostgreSQL data provider.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+## Security
 
-## Finance app rules
-- Aggregations (monthly totals, category breakdown with budgets) live in SQL functions `monthly_summary` / `category_breakdown` (SECURITY INVOKER, scoped by auth.uid()); why: one source of truth, RLS still applies.
-- Budget status thresholds live in src/lib/finance.ts `budgetStatus` and are covered by src/test/finance.test.ts; why: UI and alerts must agree.
-- AI calls go through src/lib/ai.server.ts (streamed, collected server-side) behind requireSupabaseAuth server fns in src/lib/ai.functions.ts; why: keep prompts and keys server-side.
-- Automatic monthly report runs when the Reports page opens and last month has data but no report; why: no cron needed for a per-user report.
+- Never expose `OPENAI_API_KEY` or other secrets through `VITE_*` variables.
+- Do not commit `.env` files.
+- Keep AI provider calls inside server-only modules.
+- All finance data access must remain scoped to the authenticated user by Supabase RLS.
+- Do not use the Supabase service-role key in browser code.
+
+## Behavior invariants
+
+- Do not change income/expense categories or budget thresholds without an explicit request.
+- Keep monthly aggregation semantics consistent with the SQL functions.
+- Keep the automatic previous-month report behavior on the Reports page.
+- Add tests for changes to shared finance calculations.
