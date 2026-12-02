@@ -1,78 +1,241 @@
-# Finansİz
+# Finansİz — Personal Finance Intelligence
 
-Kişisel gelir-gider takibi, bütçe yönetimi ve yapay zekâ destekli finansal analiz uygulaması.
+**Track your money. Understand your habits. Make smarter financial decisions.**
 
-## Teknoloji
+Finansİz is an AI-powered personal finance management application designed to help users take control of their financial lives. It provides tools for tracking income and expenses, managing monthly budgets, analyzing spending patterns, and generating personalized financial insights with artificial intelligence.
 
-- React + TypeScript + TanStack Start
-- TanStack Router ve TanStack Query
-- Supabase Auth + PostgreSQL (mevcut veri katmanı)
-- OpenAI Responses API (yalnızca sunucu tarafında)
-- Tailwind CSS
+🌐 **Live Demo:** https://finansiz.onrender.com/
 
-## Gereksinimler
+## ✨ Features
 
-- Node.js 20 veya üzeri
-- Bun (projede `bun.lock` kullanılıyor) veya npm
-- Supabase projesi
-- AI analizleri için OpenAI API anahtarı
+### Income & Expense Tracking
+- Record and manage income and expenses.
+- Organize transactions by category.
+- Monitor financial activity in one place.
 
-## Yerel geliştirme
+### Budget Management
+- Create monthly budgets for individual spending categories.
+- Set spending limits and monitor budget utilization.
+- Receive alerts when approaching or exceeding budget limits.
+
+### Financial Analytics
+- Visualize spending patterns through interactive charts.
+- Analyze expenses by category.
+- Understand where your money goes and identify spending trends.
+
+### AI-Powered Financial Insights
+- Analyze personal spending habits using AI.
+- Generate personalized financial recommendations.
+- Identify potential areas for improving financial habits.
+
+### Automated Monthly Reports
+- Automatically generate monthly financial reports.
+- Review monthly summaries and category-based spending breakdowns.
+- Gain a clearer understanding of financial progress over time.
+
+### Authentication
+- User authentication powered by Supabase.
+- Google OAuth integration.
+- Protected application features and user-specific financial data.
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React | User interface |
+| TypeScript | Type safety |
+| TanStack Start | Full-stack application framework |
+| TanStack Router | File-based routing |
+| TanStack Query | Server-state management |
+| Tailwind CSS | Styling |
+| Supabase Auth | Authentication |
+| PostgreSQL | Relational database |
+| OpenAI Responses API | AI-powered financial analysis |
+| Vite | Build tooling |
+| Nitro | Server runtime and deployment |
+| Vitest | Testing |
+| Render | Deployment and hosting |
+
+## 🏗️ Architecture
+
+Finansİz uses a full-stack architecture built around TanStack Start, with server-side functionality powered by Nitro.
+
+The application separates client-side interactions from sensitive server-side operations.
+
+**Frontend**
+- React and TypeScript
+- TanStack Router for navigation
+- TanStack Query for asynchronous data management
+- Tailwind CSS for responsive styling
+
+**Backend**
+- TanStack Start server functions
+- Nitro server runtime
+- Server-side AI integration
+- Secure handling of environment variables and external API requests
+
+**Database & Authentication**
+- Supabase Authentication
+- PostgreSQL database
+- Row Level Security (RLS)
+- SQL functions for financial reporting
+
+**AI Integration**
+- OpenAI Responses API
+- Server-side API communication
+- Configurable AI model
+- Privacy-conscious requests using `store: false`
+
+## 🤖 AI Integration
+
+AI-powered financial analysis is implemented through a server-side adapter in `src/lib/ai.server.ts`.
+
+The integration uses the OpenAI Responses API to generate insights based on financial data.
+
+Key implementation considerations:
+
+- API requests are handled on the server.
+- The OpenAI API key is never exposed to client-side code.
+- The model can be configured through the `OPENAI_MODEL` environment variable.
+- Requests use `store: false`.
+- Provider-specific error details are kept in server logs rather than exposed to users.
+
+## 🗄️ Database & Authentication
+
+Supabase is used for authentication and persistent data storage.
+
+The application currently relies on the following database structures:
+
+- `transactions`
+- `budgets`
+- `monthly_reports`
+
+Financial reporting is supported by SQL functions:
+
+- `monthly_summary`
+- `category_breakdown`
+
+Row Level Security policies help protect user-specific financial records.
+
+Google authentication is configured through Supabase Authentication Providers.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 22
+- npm
+- A Supabase project
+- An OpenAI API key for AI-powered features
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Aley777/personal-finance-intelligence.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd personal-finance-intelligence
+```
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Create your environment file:
 
 ```bash
 cp .env.example .env
-bun install
-bun run dev
 ```
 
-Windows PowerShell'de `.env.example` dosyasını `.env` olarak kopyalayabilirsiniz:
+On Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-`.env` içindeki Supabase URL ve publishable key değerlerini kendi Supabase projenizden alın. AI özellikleri için `OPENAI_API_KEY` değerini sunucu ortamına ekleyin.
+Configure the required environment variables in `.env`.
 
-## Mimari sınırı
+### Environment Variables
 
-Lovable'a ait AI Gateway, OAuth sarmalayıcısı, preview auth köprüsü ve Vite yapılandırma paketi kaldırıldı. Uygulama artık standart Vite + TanStack Start + Nitro Node.js çıktısı üretir.
+| Variable | Description |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `VITE_SUPABASE_URL` | Supabase URL for client-side initialization |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key for client-side initialization |
+| `OPENAI_API_KEY` | OpenAI API key (server-side only) |
+| `OPENAI_MODEL` | Optional AI model configuration |
 
-Veritabanı ve kullanıcı kimlik doğrulaması bu aşamada Supabase üzerinde bırakıldı. Böylece mevcut kullanıcılar, tablolar, RLS politikaları ve SQL raporlama fonksiyonları korunur; Supabase'i tamamen kaldırmak ayrı bir veritabanı ve kimlik doğrulama migrasyonu gerektirir.
+**Important:** Never expose `OPENAI_API_KEY` through a `VITE_` prefixed environment variable or commit your `.env` file to version control.
 
-## AI entegrasyonu
+### Run Locally
 
-AI çağrıları `src/lib/ai.server.ts` içindeki sunucu tarafı adaptöründen OpenAI Responses API'ye gönderilir. API anahtarı istemci koduna aktarılmaz. Model `OPENAI_MODEL` ile değiştirilebilir; varsayılan model `gpt-6.2-astra` değeridir.
-
-İsteklerde `store: false` kullanılır. Hata kodları kullanıcıya uygun mesajlara dönüştürülür; sağlayıcı hata ayrıntıları ve request ID yalnızca sunucu loglarına yazılır.
-
-## Veritabanı ve kimlik doğrulama
-
-Bu sürümde Supabase veritabanı ve kimlik doğrulama sağlayıcısı korunmuştur. Mevcut `transactions`, `budgets` ve `monthly_reports` tabloları ile `monthly_summary` ve `category_breakdown` SQL fonksiyonları uygulamanın mevcut veri sözleşmesidir. Canlıya almadan önce bu migration'ların hedef Supabase projesinde uygulanmış olduğundan emin olun.
-
-Google ile giriş için Supabase Dashboard > Authentication > Providers bölümünde Google sağlayıcısını yapılandırın. Site URL ve redirect URL değerlerini canlı alan adınıza göre ayarlayın.
-
-## Canlıya alma kontrol listesi
-
-1. Hosting ortamına Supabase değişkenlerini ekleyin.
-2. `OPENAI_API_KEY` ve isteğe bağlı `OPENAI_MODEL` değerlerini yalnızca sunucu ortamına ekleyin.
-3. `.env` dosyasını Git'e göndermeyin.
-4. Supabase Authentication URL yapılandırmasına canlı domain ve `/auth` dönüş adresini ekleyin.
-5. Supabase migration'larını hedef veritabanında çalıştırın.
-6. `bun run test`, `bun run lint` ve `bun run build` komutlarını çalıştırın.
-7. Canlı ortamda kayıt, giriş, Google OAuth, işlem ekleme/silme, bütçe ve AI raporlarını test edin.
-
-## Render üzerinde canlıya alma
-
-Projede `render.yaml` ve Node.js 22 yapılandırması bulunur. GitHub deposunu Render'a bağlayıp Blueprint üzerinden servisi oluşturabilirsiniz. Render, `npm install && npm run build` komutlarıyla derler ve `npm run start` ile `.output/server/index.mjs` dosyasını çalıştırır.
-
-Render ortam değişkenlerine `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` ve `OPENAI_API_KEY` değerlerini girin. `OPENAI_API_KEY` değerini hiçbir zaman `VITE_` önekiyle tanımlamayın. Google OAuth için Supabase Dashboard'daki Site URL ve Redirect URLs alanlarına canlı domaininizi ekleyin.
-
-## Komutlar
+Start the development server:
 
 ```bash
-bun run dev
-bun run test
-bun run lint
-bun run build
-bun run preview
+npm run dev
 ```
+
+## 📦 Available Scripts
+
+```bash
+npm run dev       # Start development server
+npm run test      # Run tests
+npm run lint      # Run linting
+npm run build     # Build for production
+npm run preview   # Preview production build
+```
+
+## ☁️ Deployment
+
+The application is deployed on [Render](https://render.com/).
+
+**Production configuration:**
+
+| Setting | Value |
+|---|---|
+| Runtime | Node.js 22 |
+| Package Manager | npm |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm run start` |
+| Output | `.output/server/index.mjs` |
+
+Required environment variables must be configured in the Render dashboard.
+
+For Google OAuth, configure the production domain and authentication redirect URLs in the Supabase dashboard.
+
+## 🔒 Security Considerations
+
+- Sensitive API keys are stored in server-side environment variables.
+- AI requests are processed through server-side functions.
+- Supabase Row Level Security protects user-specific records.
+- Environment files are excluded from version control.
+- AI provider errors are handled without exposing sensitive implementation details to users.
+
+## 🎯 Project Goals
+
+Finansİz was developed to explore and demonstrate practical full-stack engineering concepts, including:
+
+- Building a full-stack application with React and TypeScript.
+- Designing server-side functionality with TanStack Start.
+- Integrating PostgreSQL through Supabase.
+- Implementing authentication and access control.
+- Working with external AI APIs securely.
+- Building data-driven financial dashboards.
+- Deploying a production build to a cloud hosting platform.
+
+## 🔗 Links
+
+- **Live Application:** https://finansiz.onrender.com/
+- **GitHub Repository:** https://github.com/Aley777/personal-finance-intelligence
+
+---
+
+**Finansİz — Your finances, understood better.**
